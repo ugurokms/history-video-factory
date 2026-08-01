@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Tarih Video Factory{% endblock %}</title>
+<style>
+  :root {
+    --bg: #12151c;
+    --panel: #1a1f29;
+    --panel-2: #212836;
+    --ink: #e9ecf2;
+    --muted: #9aa4b6;
+    --line: #2c3444;
+    --gold: #d8a657;
+    --amber: #e6b980;
+    --ok: #6fbf73;
+    --warn: #e0b341;
+    --fail: #e06a5a;
+    --info: #7aa2d8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 0 4rem;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  header.page {
+    background: linear-gradient(180deg, #1d2331 0%, #161b25 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 1.6rem 2rem 1.3rem;
+  }
+  header.page h1 { margin: 0 0 .3rem; font-size: 1.5rem; letter-spacing: .01em; }
+  header.page .sub { color: var(--muted); font-size: .9rem; }
+  main { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1.25rem; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: .6rem 1.2rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.4rem;
+  }
+  .meta-grid div { font-size: .85rem; }
+  .meta-grid dt, .meta-label { color: var(--muted); display: block; font-size: .74rem;
+    text-transform: uppercase; letter-spacing: .06em; }
+  .meta-value { font-variant-numeric: tabular-nums; word-break: break-all; }
+  .notice {
+    background: #24201a;
+    border: 1px solid #4a3b22;
+    border-left: 4px solid var(--gold);
+    border-radius: 8px;
+    padding: .8rem 1rem;
+    margin-bottom: 1.4rem;
+    font-size: .88rem;
+  }
+  .notice strong { color: var(--amber); }
+  code, pre { font-family: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; }
+  pre {
+    background: #10131a; border: 1px solid var(--line); border-radius: 8px;
+    padding: .7rem .85rem; overflow-x: auto; font-size: .78rem; white-space: pre-wrap;
+    word-break: break-word; margin: .35rem 0 0;
+  }
+  .badge {
+    display: inline-block; padding: .12rem .5rem; border-radius: 999px;
+    font-size: .72rem; font-weight: 600; letter-spacing: .02em; border: 1px solid transparent;
+  }
+  .badge-ok   { background: rgba(111,191,115,.13); color: var(--ok);   border-color: rgba(111,191,115,.4); }
+  .badge-warn { background: rgba(224,179,65,.13);  color: var(--warn); border-color: rgba(224,179,65,.4); }
+  .badge-fail { background: rgba(224,106,90,.13);  color: var(--fail); border-color: rgba(224,106,90,.4); }
+  .badge-info { background: rgba(122,162,216,.13); color: var(--info); border-color: rgba(122,162,216,.4); }
+  .badge-muted{ background: rgba(154,164,182,.12); color: var(--muted);border-color: rgba(154,164,182,.35); }
+  table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line);
+    vertical-align: top; }
+  th { color: var(--muted); font-size: .72rem; text-transform: uppercase;
+    letter-spacing: .05em; background: var(--panel-2); position: sticky; top: 0; }
+  tbody tr:nth-child(even) { background: rgba(255,255,255,.017); }
+  .tc { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  footer.page { max-width: 1180px; margin: 2rem auto 0; padding: 0 1.25rem;
+    color: var(--muted); font-size: .78rem; }
+  a { color: var(--amber); }
+  @media print {
+    body { background: #fff; color: #000; }
+    header.page, .meta-grid, pre { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>{% block heading %}{% endblock %}</h1>
+  <div class="sub">{% block subheading %}{% endblock %}</div>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer class="page">
+  Tarih Video Factory v0.1 · Tüm süreler <strong>tahminidir</strong>; seslendirme hizalaması
+  henüz yapılmamıştır.
+</footer>
+</body>
+</html>

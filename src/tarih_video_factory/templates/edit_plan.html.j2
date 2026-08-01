@@ -1,0 +1,83 @@
+{% extends "base.html.j2" %}
+{% block title %}Kurgu Planı · {{ page.project_title }}{% endblock %}
+{% block heading %}Kurgu Planı — {{ page.project_title }}{% endblock %}
+{% block subheading %}
+  {{ page.channel_name }} · {{ page.entries | length }} plan · toplam
+  {{ page.total_duration_label }} (tahmini) · {{ page.fps }} fps ·
+  manifest v{{ page.manifest_version }} · oluşturma {{ page.generated_at }}
+{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <strong>Zaman kodları tahminidir.</strong>
+  Kelime/dakika oranı ile noktalama duraklarından hesaplanmıştır; kaydedilmiş seslendirmeye göre
+  hizalanmamıştır. Premiere'e yerleştirirken referans olarak kullanın, birebir kilitlemeyin.
+  Makine tarafından okunabilir sürüm: <code>{{ page.csv_relative_path }}</code>
+</div>
+
+{% if page.editorial_rationale %}
+<div class="notice"><strong>Kurgu notu:</strong> {{ page.editorial_rationale }}</div>
+{% endif %}
+
+{% if page.deferred_notes %}
+<div class="notice">
+  <strong>Bu sürümde otomatik üretilmeyenler:</strong>
+  <ul style="margin:.4rem 0 0; padding-left:1.1rem;">
+    {% for note in page.deferred_notes %}<li>{{ note }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<table>
+  <thead>
+    <tr>
+      <th>Plan</th>
+      <th>Başlangıç</th>
+      <th>Bitiş</th>
+      <th>Süre</th>
+      <th>Tür</th>
+      <th>Kaynak</th>
+      <th>Hareket</th>
+      <th>Geçiş</th>
+      <th>Dosya</th>
+      <th>QA</th>
+      <th>Onay</th>
+      <th>Anlatım</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for entry in page.entries %}
+    <tr>
+      <td class="tc"><strong>{{ entry.shot_id }}</strong></td>
+      <td class="tc">{{ entry.start_timecode }}</td>
+      <td class="tc">{{ entry.end_timecode }}</td>
+      <td class="tc">{{ '%.2f'|format(entry.duration_seconds) }} sn</td>
+      <td>{{ entry.asset_type | tr_asset_type }}</td>
+      <td>{{ entry.source_strategy | tr_strategy }}</td>
+      <td>{{ entry.motion_strategy | tr_motion }}</td>
+      <td class="tc">{{ entry.transition_in.value }} / {{ entry.transition_out.value }}</td>
+      <td>{% if entry.asset_path %}<code>{{ entry.asset_path }}</code>{% else %}<span class="badge badge-muted">yok</span>{% endif %}</td>
+      <td>
+        {% if entry.qa_status.value == 'PASS' %}<span class="badge badge-ok">{{ entry.qa_status | tr_qa }}</span>
+        {% elif entry.qa_status.value == 'FAIL' %}<span class="badge badge-fail">{{ entry.qa_status | tr_qa }}</span>
+        {% elif entry.qa_status.value == 'WARN' %}<span class="badge badge-warn">{{ entry.qa_status | tr_qa }}</span>
+        {% else %}<span class="badge badge-muted">{{ entry.qa_status | tr_qa }}</span>{% endif %}
+      </td>
+      <td>
+        {% if entry.approval_status.value == 'APPROVED' %}<span class="badge badge-ok">{{ entry.approval_status | tr_approval }}</span>
+        {% elif entry.approval_status.value in ('REJECTED', 'MANUAL_REPLACEMENT_REQUIRED') %}<span class="badge badge-fail">{{ entry.approval_status | tr_approval }}</span>
+        {% elif entry.approval_status.value == 'REGENERATE' %}<span class="badge badge-warn">{{ entry.approval_status | tr_approval }}</span>
+        {% else %}<span class="badge badge-muted">{{ entry.approval_status | tr_approval }}</span>{% endif %}
+      </td>
+      <td class="narration-cell">{{ entry.narration_text }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<style>
+  .narration-cell { min-width: 260px; }
+  table { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    overflow: hidden; }
+</style>
+{% endblock %}

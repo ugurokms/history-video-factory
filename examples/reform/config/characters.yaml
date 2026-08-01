@@ -1,0 +1,230 @@
+# Character registry for the Reform example.
+#
+# The registry is the single source of truth for what a historical figure looks like in a given
+# year. The prompt compiler selects the variant covering the scene year, injects its clothing
+# description, derives the age from the scene date, and merges `prohibited_traits` into the
+# shot's negative constraints.
+#
+# REFERENCE IMAGES ARE NOT SHIPPED WITH THIS REPOSITORY. The paths below record the intended
+# convention. Mock mode never opens them. A real provider raises a clear error if a referenced
+# file is missing, so add your own approved reference art before switching to `--image-provider
+# openai`.
+#
+# `approval_status` describes the *reference set*, not the person. Everything here is PENDING
+# because no reference art has been reviewed yet; that makes every shot using these characters
+# require human approval, which is the intended behaviour.
+
+characters:
+  - id: martin_luther
+    display_name: "Martin Luther"
+    primary_reference_path: "config/references/martin_luther/primary.png"
+    birth_year: 1483
+    death_year: 1546
+    facial_traits:
+      - "broad face with heavy jaw"
+      - "dark brown eyes"
+      - "thick dark hair"
+    prohibited_traits:
+      - "modern eyeglasses"
+      - "modern haircut"
+      - "wristwatch"
+    historical_notes: >
+      Augustinian friar until 1524; married in 1525 and afterwards wore secular
+      scholar's clothing. Depictions must follow the scene date, not the most famous portrait.
+    source_attribution: "Portraits by Lucas Cranach the Elder (public domain)."
+    approval_status: PENDING
+    variants:
+      - id: augustinian_friar
+        label: "Augustinian friar"
+        valid_from_year: 1505
+        valid_to_year: 1524
+        clothing: "black Augustinian friar's habit with cowl, tonsured head"
+        age_guidance: "lean, gaunt, early thirties in 1517"
+        reference_path: "config/references/martin_luther/1517_friar.png"
+        notes: "Correct variant for the 1517 indulgence controversy."
+      - id: reformer
+        label: "Reformer in secular dress"
+        valid_from_year: 1525
+        valid_to_year: 1546
+        clothing: "black scholar's gown (Schaube) with fur collar and flat black cap"
+        age_guidance: "fuller face, heavier build, forties onward"
+        reference_path: "config/references/martin_luther/1530_reformer.png"
+
+  - id: johann_tetzel
+    display_name: "Johann Tetzel"
+    primary_reference_path: "config/references/johann_tetzel/primary.png"
+    birth_year: 1465
+    death_year: 1519
+    facial_traits:
+      - "heavy-set features"
+      - "receding hairline"
+    prohibited_traits:
+      - "modern clerical collar"
+    historical_notes: "Dominican preacher who directed the indulgence campaign in Saxony."
+    source_attribution: "Sixteenth-century woodcuts (public domain)."
+    approval_status: PENDING
+    variants:
+      - id: dominican_preacher
+        label: "Dominican preacher"
+        valid_from_year: 1500
+        valid_to_year: 1519
+        clothing: "white Dominican tunic under a black cappa, wooden preaching chest nearby"
+        age_guidance: "early fifties in 1517"
+        reference_path: "config/references/johann_tetzel/1517_preacher.png"
+
+  - id: albrecht_brandenburg
+    display_name: "Albrecht von Brandenburg"
+    primary_reference_path: "config/references/albrecht_brandenburg/primary.png"
+    birth_year: 1490
+    death_year: 1545
+    facial_traits:
+      - "long narrow face"
+      - "prominent nose"
+    prohibited_traits:
+      - "modern vestments"
+    historical_notes: >
+      Archbishop of Mainz; the indulgence revenue partly serviced the debt he owed for his
+      offices.
+    source_attribution: "Portraits by Albrecht Dürer and Lucas Cranach the Elder (public domain)."
+    approval_status: PENDING
+    variants:
+      - id: young_archbishop
+        label: "Young archbishop"
+        valid_from_year: 1514
+        valid_to_year: 1530
+        clothing: "crimson archiepiscopal robes with fur mozzetta"
+        age_guidance: "late twenties in 1517"
+        reference_path: "config/references/albrecht_brandenburg/1517_archbishop.png"
+      - id: cardinal
+        label: "Cardinal"
+        valid_from_year: 1531
+        valid_to_year: 1545
+        clothing: "cardinal's scarlet cassock and biretta"
+        age_guidance: "forties, heavier"
+
+  - id: pope_leo_x
+    display_name: "Pope Leo X"
+    primary_reference_path: "config/references/pope_leo_x/primary.png"
+    birth_year: 1475
+    death_year: 1521
+    facial_traits:
+      - "heavy jowls"
+      - "short-sighted squint"
+    prohibited_traits:
+      - "modern papal vestments"
+      - "twentieth-century tiara design"
+    historical_notes: "Financed the rebuilding of St Peter's Basilica."
+    source_attribution: "Portrait by Raphael, c. 1518 (public domain)."
+    approval_status: PENDING
+    variants:
+      - id: pontiff
+        label: "Reigning pontiff"
+        valid_from_year: 1513
+        valid_to_year: 1521
+        clothing: "red velvet mozzetta over white rochet, papal camauro"
+        age_guidance: "early forties in 1517"
+
+  - id: charles_v
+    display_name: "Charles V"
+    primary_reference_path: "config/references/charles_v/primary.png"
+    birth_year: 1500
+    death_year: 1558
+    facial_traits:
+      - "pronounced Habsburg jaw"
+      - "pale complexion"
+    prohibited_traits:
+      - "elderly appearance before 1540"
+    historical_notes: >
+      Seventeen years old in 1517 and not yet emperor. Depicting him as a mature ruler in an
+      early scene is a common and serious error.
+    source_attribution: "Portraits by Titian and Bernard van Orley (public domain)."
+    approval_status: PENDING
+    variants:
+      - id: young_king
+        label: "Young king of Spain"
+        valid_from_year: 1516
+        valid_to_year: 1529
+        clothing: "dark Burgundian court doublet with the collar of the Golden Fleece"
+        age_guidance: "adolescent to mid-twenties; beardless in the earliest years"
+        reference_path: "config/references/charles_v/1517_young_king.png"
+      - id: emperor
+        label: "Holy Roman Emperor"
+        valid_from_year: 1530
+        valid_to_year: 1556
+        clothing: "black armour or imperial mantle, full beard"
+        age_guidance: "thirties to fifties"
+
+  - id: frederick_the_wise
+    display_name: "Frederick the Wise"
+    primary_reference_path: "config/references/frederick_the_wise/primary.png"
+    birth_year: 1463
+    death_year: 1525
+    facial_traits:
+      - "full beard"
+      - "heavy brow"
+    prohibited_traits:
+      - "modern heraldry"
+    historical_notes: "Elector of Saxony; founded the University of Wittenberg and shielded Luther."
+    source_attribution: "Portraits by Lucas Cranach the Elder (public domain)."
+    approval_status: PENDING
+    variants:
+      - id: elector
+        label: "Elector of Saxony"
+        valid_from_year: 1486
+        valid_to_year: 1525
+        clothing: "fur-lined electoral robe with heavy gold chain"
+        age_guidance: "mid-fifties in 1517"
+
+  - id: jakob_fugger
+    display_name: "Jakob Fugger"
+    primary_reference_path: "config/references/jakob_fugger/primary.png"
+    birth_year: 1459
+    death_year: 1525
+    facial_traits:
+      - "narrow face"
+      - "level, appraising gaze"
+    prohibited_traits:
+      - "modern office furniture"
+      - "printed banknotes"
+    historical_notes: "Augsburg banker whose house handled the transfer of the indulgence revenue."
+    source_attribution: "Portrait by Albrecht Dürer, c. 1518 (public domain)."
+    approval_status: PENDING
+    variants:
+      - id: merchant_banker
+        label: "Merchant banker"
+        valid_from_year: 1500
+        valid_to_year: 1525
+        clothing: "plain dark merchant's coat with the distinctive gold brocade cap"
+        age_guidance: "late fifties in 1517"
+
+  - id: suleiman_the_magnificent
+    display_name: "Kanuni Sultan Süleyman"
+    primary_reference_path: "config/references/suleiman_the_magnificent/primary.png"
+    birth_year: 1494
+    death_year: 1566
+    facial_traits:
+      - "long thin face"
+      - "aquiline nose"
+      - "narrow beard"
+    prohibited_traits:
+      - "elderly appearance before 1550"
+      - "post-Ottoman ceremonial dress"
+    historical_notes: >
+      Not yet sultan in 1517 and only in his mid-twenties when he acceded in 1520. Depicting him
+      as an elderly ruler in an early-1520s scene is chronologically wrong.
+    source_attribution: "Ottoman miniatures and Venetian portraits (public domain)."
+    approval_status: PENDING
+    variants:
+      - id: young_sultan
+        label: "Young sultan"
+        valid_from_year: 1520
+        valid_to_year: 1535
+        clothing: "silk kaftan and modest turban, sparse dark beard"
+        age_guidance: "mid-twenties to early forties; never white-bearded"
+        reference_path: "config/references/suleiman_the_magnificent/1520_young.png"
+      - id: mature_sultan
+        label: "Mature sultan"
+        valid_from_year: 1536
+        valid_to_year: 1566
+        clothing: "heavy brocade kaftan and large ceremonial turban"
+        age_guidance: "forties to seventies"

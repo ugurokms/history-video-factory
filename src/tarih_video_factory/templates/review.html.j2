@@ -1,0 +1,174 @@
+{% extends "base.html.j2" %}
+{% block title %}Görsel Onay · {{ page.project_title }}{% endblock %}
+{% block heading %}Görsel Onay Sayfası — {{ page.project_title }}{% endblock %}
+{% block subheading %}
+  {{ page.channel_name }} · {{ page.shot_count }} plan · toplam {{ page.total_duration_label }}
+  (tahmini) · manifest v{{ page.manifest_version }} · oluşturma {{ page.generated_at }}
+{% endblock %}
+
+{% block content %}
+<div class="meta-grid">
+  <div><span class="meta-label">Proje</span><span class="meta-value">{{ page.project_slug }}</span></div>
+  <div><span class="meta-label">Planlayıcı</span><span class="meta-value">{{ page.planner_provider }}</span></div>
+  <div><span class="meta-label">Görsel sağlayıcı</span><span class="meta-value">{{ page.image_provider }}</span></div>
+  <div><span class="meta-label">Kare hızı</span><span class="meta-value">{{ page.fps }} fps</span></div>
+  <div><span class="meta-label">Senaryo özeti (SHA-256)</span><span class="meta-value">{{ page.script_hash[:16] }}…</span></div>
+  <div><span class="meta-label">Kanal ayarı özeti</span><span class="meta-value">{{ page.channel_config_hash[:16] }}…</span></div>
+  <div><span class="meta-label">Karakter kaydı özeti</span><span class="meta-value">{{ page.character_registry_hash[:16] }}…</span></div>
+</div>
+
+{% if page.editorial_rationale %}
+<div class="notice"><strong>Kurgu notu:</strong> {{ page.editorial_rationale }}</div>
+{% endif %}
+
+<div class="notice">
+  <strong>Nasıl onaylanır?</strong>
+  Bu sayfa statiktir; buton yoktur. Kararlarınızı
+  <code>{{ page.decisions_file_relative }}</code> dosyasına yazın ve şu komutu çalıştırın:
+  <pre>tarih-video-factory import-decisions {{ page.project_slug }} --file {{ page.decisions_file_relative }}</pre>
+  Geçerli kararlar: <code>APPROVED</code>, <code>REJECTED</code>, <code>REGENERATE</code>,
+  <code>MANUAL_REPLACEMENT_REQUIRED</code>, <code>PENDING</code>.
+</div>
+
+{% for shot in page.shots %}
+<section class="shot" id="{{ shot.shot_id }}">
+  <div class="shot-head">
+    <h2>{{ shot.shot_id }} <span class="seq">#{{ shot.sequence_number }}</span></h2>
+    <div class="badges">
+      <span class="badge badge-info">{{ shot.asset_type | tr_asset_type }}</span>
+      <span class="badge badge-muted">{{ shot.source_strategy | tr_strategy }}</span>
+      <span class="badge badge-muted">{{ shot.motion_strategy | tr_motion }}</span>
+      {% if shot.qa_status.value == 'PASS' %}
+        <span class="badge badge-ok">QA: {{ shot.qa_status | tr_qa }}</span>
+      {% elif shot.qa_status.value == 'FAIL' %}
+        <span class="badge badge-fail">QA: {{ shot.qa_status | tr_qa }}</span>
+      {% elif shot.qa_status.value == 'WARN' %}
+        <span class="badge badge-warn">QA: {{ shot.qa_status | tr_qa }}</span>
+      {% else %}
+        <span class="badge badge-muted">QA: {{ shot.qa_status | tr_qa }}</span>
+      {% endif %}
+      {% if shot.approval_status.value == 'APPROVED' %}
+        <span class="badge badge-ok">Onay: {{ shot.approval_status | tr_approval }}</span>
+      {% elif shot.approval_status.value in ('REJECTED', 'MANUAL_REPLACEMENT_REQUIRED') %}
+        <span class="badge badge-fail">Onay: {{ shot.approval_status | tr_approval }}</span>
+      {% elif shot.approval_status.value == 'REGENERATE' %}
+        <span class="badge badge-warn">Onay: {{ shot.approval_status | tr_approval }}</span>
+      {% else %}
+        <span class="badge badge-muted">Onay: {{ shot.approval_status | tr_approval }}</span>
+      {% endif %}
+      {% if shot.requires_human_approval %}
+        <span class="badge badge-warn">İnsan onayı zorunlu</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="shot-body">
+    <div class="shot-visual">
+      {% if shot.image_data_uri %}
+        {% if shot.image_relative_path %}
+        <a href="{{ shot.image_relative_path }}" title="Tam çözünürlüğü aç">
+          <img src="{{ shot.image_data_uri }}" alt="{{ shot.shot_id }} görseli">
+        </a>
+        {% else %}
+        <img src="{{ shot.image_data_uri }}" alt="{{ shot.shot_id }} görseli">
+        {% endif %}
+      {% else %}
+        <div class="no-image">
+          <strong>Görsel yok</strong>
+          <span>{{ shot.placeholder_note or 'Bu plan için henüz görsel üretilmedi.' }}</span>
+        </div>
+      {% endif %}
+      <div class="timing tc">
+        {{ shot.start_timecode }} → {{ shot.end_timecode }}
+        · {{ '%.2f'|format(shot.duration_seconds) }} sn <em>(tahmini)</em>
+      </div>
+    </div>
+
+    <div class="shot-detail">
+      <h3>Anlatım metni</h3>
+      <p class="narration">{{ shot.narration_text }}</p>
+      <p class="segments">Senaryo segmentleri: <code>{{ shot.script_segment_ids | join(', ') }}</code></p>
+
+      <h3>Görsel amaç ve sahne</h3>
+      <p>{{ shot.visual_purpose }} · {{ shot.setting }} · {{ shot.period_label }}</p>
+      {% if shot.reuse_of_shot_id %}
+      <p class="reuse">Bu plan <a href="#{{ shot.reuse_of_shot_id }}">{{ shot.reuse_of_shot_id }}</a>
+         planının farklı bir kırpımını kullanır.</p>
+      {% endif %}
+
+      {% if shot.characters %}
+      <h3>Karakter referansları</h3>
+      <ul>
+        {% for character in shot.characters %}
+        <li>
+          <strong>{{ character.display_name }}</strong> (<code>{{ character.id }}</code>)
+          {% if character.variant_label %} · {{ character.variant_label }}{% endif %}
+          {% if character.age_note %} · {{ character.age_note }}{% endif %}
+          {% if character.reference_path %}<br><code>{{ character.reference_path }}</code>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      {% if shot.historical_constraints %}
+      <h3>Tarihsel kısıtlar</h3>
+      <ul>{% for item in shot.historical_constraints %}<li>{{ item }}</li>{% endfor %}</ul>
+      {% endif %}
+
+      {% if shot.visual_direction_notes %}
+      <h3>Görsel yönetmen notları <span class="hint">(yorum — tarihsel iddia değildir)</span></h3>
+      <ul>{% for item in shot.visual_direction_notes %}<li>{{ item }}</li>{% endfor %}</ul>
+      {% endif %}
+
+      {% if shot.canonical_prompt %}
+      <h3>Kanonik prompt <span class="hint">(sağlayıcıdan bağımsız)</span></h3>
+      <pre>{{ shot.canonical_prompt }}</pre>
+      {% endif %}
+      {% if shot.provider_prompt and shot.provider_prompt != shot.canonical_prompt %}
+      <h3>Sağlayıcı promptu</h3>
+      <pre>{{ shot.provider_prompt }}</pre>
+      {% endif %}
+      {% if shot.negative_constraints %}
+      <h3>Negatif kısıtlar</h3>
+      <p class="negatives">{{ shot.negative_constraints | join(' · ') }}</p>
+      {% endif %}
+
+      {% if shot.qa_messages %}
+      <h3>QA sonuçları</h3>
+      <ul>{% for item in shot.qa_messages %}<li>{{ item }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endfor %}
+
+<style>
+  .shot { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    margin-bottom: 1.4rem; overflow: hidden; }
+  .shot-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+    justify-content: space-between; padding: .8rem 1.1rem; background: var(--panel-2);
+    border-bottom: 1px solid var(--line); }
+  .shot-head h2 { margin: 0; font-size: 1.05rem; letter-spacing: .04em; color: var(--gold); }
+  .shot-head .seq { color: var(--muted); font-size: .8rem; font-weight: 400; }
+  .badges { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .shot-body { display: grid; grid-template-columns: minmax(280px, 42%) 1fr; gap: 1.2rem;
+    padding: 1.1rem; }
+  @media (max-width: 860px) { .shot-body { grid-template-columns: 1fr; } }
+  .shot-visual img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line);
+    display: block; }
+  .no-image { border: 1px dashed var(--line); border-radius: 8px; padding: 2rem 1rem;
+    text-align: center; color: var(--muted); display: flex; flex-direction: column; gap: .4rem; }
+  .no-image strong { color: var(--amber); }
+  .timing { margin-top: .5rem; color: var(--muted); font-size: .82rem; }
+  .shot-detail h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); margin: 1rem 0 .3rem; }
+  .shot-detail h3:first-child { margin-top: 0; }
+  .shot-detail .hint { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .shot-detail ul { margin: .2rem 0; padding-left: 1.1rem; }
+  .shot-detail li { margin-bottom: .18rem; }
+  .narration { background: #10131a; border-left: 3px solid var(--gold); border-radius: 0 6px 6px 0;
+    margin: 0; padding: .6rem .8rem; }
+  .segments, .reuse { color: var(--muted); font-size: .82rem; }
+  .negatives { color: var(--muted); font-size: .82rem; }
+</style>
+{% endblock %}

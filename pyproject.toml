@@ -1,0 +1,163 @@
+[project]
+name = "tarih-video-factory"
+version = "0.1.0"
+description = "Deterministic AI-assisted production pipeline for Turkish historical documentary video."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "Proprietary" }
+authors = [{ name = "Tarih Ne Der" }]
+keywords = ["documentary", "pipeline", "video", "history", "turkish"]
+
+dependencies = [
+    "pydantic>=2.9,<3",
+    "pydantic-settings>=2.5,<3",
+    "typer>=0.12,<0.16",
+    "sqlalchemy>=2.0.35,<3",
+    "alembic>=1.13,<2",
+    "jinja2>=3.1,<4",
+    "pillow>=10.4,<12",
+    "structlog>=24.4,<26",
+    "tenacity>=9.0,<10",
+    "orjson>=3.10,<4",
+    "pyyaml>=6.0,<7",
+]
+
+[project.optional-dependencies]
+openai = ["openai>=1.51,<3"]
+
+[project.scripts]
+tarih-video-factory = "tarih_video_factory.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<9",
+    "pytest-asyncio>=0.24,<2",
+    "pytest-cov>=5.0,<7",
+    "ruff>=0.7,<0.15",
+    "mypy>=1.11,<2",
+    "pre-commit>=3.8,<5",
+    "types-pyyaml>=6.0,<7",
+    "openai>=1.51,<3",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tarih_video_factory"]
+
+# The Alembic environment must be reachable at runtime from an installed wheel, not only from a
+# development checkout. `db.session.migrations_directory()` prefers the checkout copy.
+[tool.hatch.build.targets.wheel.force-include]
+"migrations" = "tarih_video_factory/_migrations"
+
+# --------------------------------------------------------------------------------------
+# Ruff
+# --------------------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["migrations/versions", "projects"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "C4",   # comprehensions
+    "DTZ",  # flake8-datetimez -- UTC-aware timestamps
+    "PTH",  # flake8-use-pathlib
+    "SIM",  # flake8-simplify
+    "TID",  # flake8-tidy-imports
+    "RET",  # flake8-return
+    "ARG",  # unused arguments
+    "TRY",  # tryceratops
+    "RUF",
+    "D",    # pydocstyle (public interfaces)
+    "ANN",  # annotations
+    "S",    # bandit
+]
+ignore = [
+    "D105",   # magic method docstrings
+    "D107",   # __init__ docstring (documented on the class)
+    "D203",   # incompatible with D211
+    "D213",   # incompatible with D212
+    "ANN401", # Any is required in a few adapter boundaries
+    "TRY003", # explicit messages in raises are desirable here
+    "TRY400", # logger.error with explicit context is intentional
+    # The product is Turkish. `ı`, `İ`, `ş`, `ğ` and typographic quotes are correct content,
+    # not homoglyph mistakes, and the Turkish UI strings are a deliberate requirement.
+    "RUF001",
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests: docstrings, asserts, annotations and `dict(...)` builders are all idiomatic here.
+# S106 fires on the deliberately fake API keys used to exercise the credential gates.
+"tests/**" = ["D", "S101", "S106", "ANN", "ARG", "PTH", "TRY", "TID251", "C408"]
+"migrations/**" = ["D", "ANN", "ARG", "I"]
+"src/tarih_video_factory/cli.py" = ["ARG001", "B008"]  # Typer option defaults
+# The composition root is the one place allowed to name concrete adapters; that is its job.
+"src/tarih_video_factory/application/container.py" = ["TID251"]
+"src/tarih_video_factory/adapters/**" = ["TID251"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"tarih_video_factory.adapters".msg = "Domain and application layers must not import adapters; depend on ports and inject via the container."
+
+[tool.ruff.format]
+docstring-code-format = true
+
+# --------------------------------------------------------------------------------------
+# mypy
+# --------------------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+strict = true
+warn_unreachable = true
+warn_unused_ignores = true
+disallow_any_generics = true
+no_implicit_reexport = true
+show_error_codes = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["alembic.*", "migrations.*"]
+ignore_errors = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# --------------------------------------------------------------------------------------
+# pytest
+# --------------------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config -m 'not openai'"
+asyncio_mode = "auto"
+markers = [
+    "openai: hits the real OpenAI API; requires credentials and TVF_RUN_OPENAI_TESTS=1 (never in CI by default)",
+    "integration: exercises several pipeline stages together",
+    "contract: verifies a port implementation against its protocol",
+]
+filterwarnings = ["error", "ignore::DeprecationWarning:pydantic.*"]
+
+[tool.coverage.run]
+source = ["src/tarih_video_factory"]
+branch = true

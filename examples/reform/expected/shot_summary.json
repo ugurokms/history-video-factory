@@ -1,0 +1,170 @@
+{
+  "planner_provider": "mock",
+  "shot_count": 10,
+  "shots": [
+    {
+      "asset_type": "AI_STILL",
+      "characters": [],
+      "id": "S001",
+      "motion_strategy": "PAN_RIGHT",
+      "requires_human_approval": false,
+      "reuse_of_shot_id": null,
+      "script_segment_ids": [
+        "SEG002"
+      ],
+      "sequence_number": 1,
+      "setting": "Almanya",
+      "source_strategy": "GENERATE",
+      "visual_purpose": "ESTABLISHING",
+      "year_start": 1517
+    },
+    {
+      "asset_type": "AI_STILL",
+      "characters": [],
+      "id": "S002",
+      "motion_strategy": "KEN_BURNS_OUT",
+      "requires_human_approval": false,
+      "reuse_of_shot_id": null,
+      "script_segment_ids": [
+        "SEG003"
+      ],
+      "sequence_number": 2,
+      "setting": "a crowded town square in Almanya",
+      "source_strategy": "GENERATE",
+      "visual_purpose": "ATMOSPHERE",
+      "year_start": 1517
+    },
+    {
+      "asset_type": "ARCHIVAL_DOCUMENT",
+      "characters": [],
+      "id": "S003",
+      "motion_strategy": "KEN_BURNS_IN",
+      "requires_human_approval": true,
+      "reuse_of_shot_id": null,
+      "script_segment_ids": [
+        "SEG004"
+      ],
+      "sequence_number": 3,
+      "setting": "an archival document from Almanya",
+      "source_strategy": "ARCHIVE_SEARCH",
+      "visual_purpose": "DOCUMENT_EVIDENCE",
+      "year_start": 1517
+    },
+    {
+      "asset_type": "AI_STILL",
+      "characters": [],
+      "id": "S004",
+      "motion_strategy": "PAN_RIGHT",
+      "requires_human_approval": false,
+      "reuse_of_shot_id": null,
+      "script_segment_ids": [
+        "SEG005"
+      ],
+      "sequence_number": 4,
+      "setting": "the interior of a stone church in Roma",
+      "source_strategy": "GENERATE",
+      "visual_purpose": "EVENT_DEPICTION",
+      "year_start": 1517
+    },
+    {
+      "asset_type": "PORTRAIT",
+      "characters": [
+        "martin_luther"
+      ],
+      "id": "S005",
+      "motion_strategy": "KEN_BURNS_OUT",
+      "requires_human_approval": false,
+      "reuse_of_shot_id": null,
+      "script_segment_ids": [
+        "SEG006"
+      ],
+      "sequence_number": 5,
+      "setting": "Wittenberg Üniversitesi",
+      "source_strategy": "GENERATE",
+      "visual_purpose": "CHARACTER_FOCUS",
+      "year_start": 1517
+    },
+    {
+      "asset_type": "AI_STILL",
+      "characters": [],
+      "id": "S006",
+      "motion_strategy": "KEN_BURNS_IN",
+      "requires_human_approval": false,
+      "reuse_of_shot_id": null,
+      "script_segment_ids": [
+        "SEG007"
+      ],
+      "sequence_number": 6,
+      "setting": "Almanya",
+      "source_strategy": "GENERATE",
+      "visual_purpose": "ESTABLISHING",
+      "year_start": 1517
+    },
+    {
+      "asset_type": "AI_STILL",
+      "characters": [],
+      "id": "S007",
+      "motion_strategy": "AI_VIDEO",
+      "requires_human_approval": false,
+      "reuse_of_shot_id": null,
+      "script_segment_ids": [
+        "SEG008"
+      ],
+      "sequence_number": 7,
+      "setting": "a printing workshop in Almanya",
+      "source_strategy": "GENERATE",
+      "visual_purpose": "EVENT_DEPICTION",
+      "year_start": 1517
+    },
+    {
+      "asset_type": "HISTORICAL_MAP",
+      "characters": [],
+      "id": "S008",
+      "motion_strategy": "STATIC",
+      "requires_human_approval": true,
+      "reuse_of_shot_id": null,
+      "script_segment_ids": [
+        "SEG009"
+      ],
+      "sequence_number": 8,
+      "setting": "historical map of Avrupa",
+      "source_strategy": "MAP_RENDER",
+      "visual_purpose": "GEOGRAPHIC_CONTEXT",
+      "year_start": 1517
+    },
+    {
+      "asset_type": "REUSE_WITH_CROP",
+      "characters": [
+        "martin_luther"
+      ],
+      "id": "S009",
+      "motion_strategy": "KEN_BURNS_IN",
+      "requires_human_approval": false,
+      "reuse_of_shot_id": "S005",
+      "script_segment_ids": [
+        "SEG010"
+      ],
+      "sequence_number": 9,
+      "setting": "Almanya",
+      "source_strategy": "REUSE",
+      "visual_purpose": "DETAIL_INSERT",
+      "year_start": 1517
+    },
+    {
+      "asset_type": "AI_STILL",
+      "characters": [],
+      "id": "S010",
+      "motion_strategy": "PAN_RIGHT",
+      "requires_human_approval": false,
+      "reuse_of_shot_id": null,
+      "script_segment_ids": [
+        "SEG011"
+      ],
+      "sequence_number": 10,
+      "setting": "Almanya",
+      "source_strategy": "GENERATE",
+      "visual_purpose": "CONSEQUENCE",
+      "year_start": 1517
+    }
+  ]
+}

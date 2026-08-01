@@ -1,0 +1,30 @@
+# Default (empty) character registry seeded into every new project.
+#
+# Add one entry per historical figure your documentary depicts. The registry is what keeps the
+# same person recognisably the same across an entire video, in clothing appropriate to each
+# scene's date.
+#
+# See docs/channel_configuration.md for the full field reference, and
+# examples/reform/config/characters.yaml for a worked example.
+#
+# characters:
+#   - id: martin_luther                     # snake_case, stable, referenced by the planner
+#     display_name: "Martin Luther"         # rendered verbatim into prompts; never translated
+#     primary_reference_path: "config/references/martin_luther/primary.png"
+#     birth_year: 1483
+#     death_year: 1546
+#     facial_traits: ["broad face with heavy jaw", "dark brown eyes"]
+#     prohibited_traits: ["modern eyeglasses"]   # merged into the shot's negative constraints
+#     historical_notes: "Augustinian friar until 1524."
+#     source_attribution: "Portraits by Lucas Cranach the Elder (public domain)."
+#     approval_status: PENDING              # PENDING forces human approval on any shot using it
+#     variants:                             # must not overlap and must lie inside the lifetime
+#       - id: augustinian_friar
+#         label: "Augustinian friar"
+#         valid_from_year: 1505
+#         valid_to_year: 1524
+#         clothing: "black Augustinian friar's habit with cowl, tonsured head"
+#         age_guidance: "lean, early thirties"
+#         reference_path: "config/references/martin_luther/1517_friar.png"
+
+characters: []

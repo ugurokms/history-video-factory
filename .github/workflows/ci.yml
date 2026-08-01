@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# CI runs in mock mode only. No credentials are configured, no provider is reachable, and the
+# `openai`-marked tests are deselected by the default pytest addopts.
+env:
+  TVF_RUN_OPENAI_TESTS: "0"
+  OPENAI_ENABLE_IMAGE_GENERATION: "false"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: lint · types · tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-extras --frozen
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: mypy
+        run: uv run mypy src
+
+      - name: Tests (mock mode)
+        run: uv run pytest -q
+
+      - name: End-to-end mock pipeline
+        run: uv run tarih-video-factory build reform --text-provider mock --image-provider mock
+
+      - name: Verify the demonstration artifacts exist
+        run: |
+          test -f projects/reform/review/edit_plan.html
+          test -f projects/reform/review/review.html
+          test -f projects/reform/exports/shot_list.csv
+          test -f projects/reform/exports/shot_manifest.json
+
+      - name: Upload the generated plan
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reform-mock-output
+          path: |
+            projects/reform/review/
+            projects/reform/exports/
+          retention-days: 7
+          if-no-files-found: warn

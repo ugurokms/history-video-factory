@@ -1,0 +1,80 @@
+# "Tarih Ne Der" — Turkish historical documentary channel profile.
+#
+# These rules are DATA, not code. The prompt compiler and the planner read them; no service
+# hardcodes them. The SHA-256 of this file's validated content is recorded on every manifest and
+# asset, so any artifact can be traced back to the exact rules that produced it.
+
+channel:
+  name: "Tarih Ne Der"
+  language: "tr"
+  content_type: "historical_documentary"
+  target_platform: "youtube"
+
+video:
+  aspect_ratio: "16:9"
+  delivery_width: 1920
+  delivery_height: 1080
+  default_fps: 25
+  estimated_words_per_minute: 135
+
+visual_style:
+  description: >
+    Cinematic historical documentary realism with a restrained
+    oil-painting influence and photorealistic texture.
+  palette:
+    shadows:
+      - "dark navy"
+      - "blue-black"
+      - "deep brown"
+    highlights:
+      - "warm gold"
+      - "amber"
+  contrast: "high"
+  texture: "subtle historical canvas"
+  max_primary_focal_elements: 3
+  mobile_readability: true
+  modern_objects_allowed: false
+  modern_flags_allowed: false
+  modern_borders_allowed: false
+  watermark_allowed: false
+  collage_allowed: false
+  accidental_text_allowed: false
+
+composition:
+  edge_safe_margin_percent: 8
+  face_readability_priority: true
+  clear_silhouettes: true
+  avoid_crowded_compositions: true
+
+historical_rules:
+  use_period_appropriate_clothing: true
+  preserve_character_age_by_date: true
+  preserve_character_identity: true
+  do_not_invent_document_text: true
+  maps_require_deterministic_rendering: true
+
+generation:
+  prompt_language: "en"
+  preserve_turkish_proper_nouns: true
+  ordinary_scene_images_contain_no_text: true
+  output_format: "png"
+
+# Cadence is a packing guide for where shots break, not a clamp applied to the timings.
+# A shot's estimated duration is always the exact sum of its sentences.
+planning:
+  min_shot_seconds: 3.0
+  target_shot_seconds: 8.0
+  max_shot_seconds: 10.0
+  max_shots: 40
+  allow_ai_video: true
+  allow_reuse_with_crop: true
+  allow_archive_search: true
+  allow_map_render: true
+
+# Ceilings are checked BEFORE any provider call. When a provider does not report a reliable
+# cost, usage is recorded with the cost marked unknown rather than estimated.
+budget:
+  max_images_per_run: 40
+  max_image_cost_usd: 5.0
+  max_text_planning_cost_usd: 1.0
+  max_retries: 3
