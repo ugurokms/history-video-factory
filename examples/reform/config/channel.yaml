@@ -65,7 +65,7 @@ planning:
   min_shot_seconds: 3.0
   target_shot_seconds: 8.0
   max_shot_seconds: 10.0
-  max_shots: 40
+  max_shots: 200
   allow_ai_video: true
   allow_reuse_with_crop: true
   allow_archive_search: true
@@ -74,7 +74,7 @@ planning:
 # Ceilings are checked BEFORE any provider call. When a provider does not report a reliable
 # cost, usage is recorded with the cost marked unknown rather than estimated.
 budget:
-  max_images_per_run: 40
+  max_images_per_run: 200
   max_image_cost_usd: 5.0
   max_text_planning_cost_usd: 1.0
   max_retries: 3
